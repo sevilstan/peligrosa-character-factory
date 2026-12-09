@@ -77,22 +77,43 @@ class TelegramSide:
         cwd = None if self.in_container else self.cfg.bot_dir
         return self.runner.run(cmd, cwd=cwd, timeout=self.t.command_timeout_seconds)
 
-    def container_sees(self, relative: str) -> bool | None:
-        """True/False when we can tell whether the bot container sees characters/<relative>;
+    def container_sees(self, container_path: str) -> bool | None:
+        """True/False when we can tell whether the bot container sees this file;
         None when no container directory is configured (check skipped)."""
         if not self.in_container or not self.t.container_characters_dir:
             return None
-        return self._exec(["test", "-f", f"{self.t.container_characters_dir.rstrip('/')}/{relative}"]).ok
+        return self._exec(["test", "-f", container_path]).ok
 
     def require_container_files(self, slug: str, avatar_name: str) -> None:
-        for rel in (f"{slug}.yaml", f"avatars/{avatar_name}"):
-            seen = self.container_sees(rel)
-            if seen is False:
+        base = self.t.container_characters_dir.rstrip("/")
+        avatars = (self.t.container_avatars_dir or f"{base}/avatars").rstrip("/")
+        for label, path in ((f"{slug}.yaml", f"{base}/{slug}.yaml"), (f"avatars/{avatar_name}", f"{avatars}/{avatar_name}")):
+            if self.container_sees(path) is False:
                 raise NeedsRebuild(
-                    f"Bot container'ı {rel} dosyasını görmüyor. 'characters/' klasörü container'a mount edilmemiş "
-                    "(image içine gömülü olabilir). Sync çalıştırılmadı. Bot image'ının yeniden oluşturulması gerekir "
-                    "veya klasör mount edilmeli; bu aracın yapmadığı bir işlem."
+                    f"Bot container'ı {label} dosyasını görmüyor. 'characters/' klasörü bot image'ına COPY edilmiş "
+                    "(volume mount yok) ya da mount farklı bir yerde. Dosyalar sunucuda yazıldı ama bot onları ancak "
+                    "image yeniden oluşturulup bot yeniden başlatılınca görür. Sync ÇALIŞTIRILMADI.\n"
+                    "  1) Bot image'ını sen rebuild et ve botu restart et (bu araç yapmaz).\n"
+                    f"  2) Sonra: python3 create_character.py resume {slug}   (Xavira'ya tekrar gidilmez, kredi harcanmaz)."
                 )
+
+    def mount_status(self) -> str | None:
+        """'mounted' when characters/ is a volume/bind mount inside the bot container, 'baked' when it
+        is part of the image, None when it cannot be told. Reads /proc/self/mountinfo (read only)."""
+        if not self.in_container or not self.t.container_characters_dir:
+            return None
+        res = self._exec(["cat", "/proc/self/mountinfo"])
+        if not res.ok or not res.stdout.strip():
+            return None
+        target = self.t.container_characters_dir.rstrip("/")
+        for line in res.stdout.splitlines():
+            parts = line.split()
+            if len(parts) < 5:
+                continue
+            point = parts[4].rstrip("/")
+            if point and (target == point or target.startswith(point + "/")):
+                return "mounted"
+        return "baked"
 
     def container_listing_differs(self) -> list[str] | None:
         """Host characters/*.yaml names that the container does not list (None = cannot check)."""

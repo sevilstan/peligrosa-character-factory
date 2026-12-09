@@ -94,21 +94,43 @@ def _json(status: int, data: dict) -> Response:
 
 # --------------------------------------------------------------- fake docker
 class FakeRunner:
-    """Pretends to be docker + psql + tsc. Holds a tiny in-memory 'characters' database."""
+    """Pretends to be docker + psql + tsc. Holds a tiny in-memory 'characters' database.
+
+    The bot container either mounts characters/ (mounted=True: it sees the host files at once) or has them
+    COPYed into its image (mounted=False: it sees only what was there at the last rebuild())."""
 
     def __init__(self, cfg: Config):
         self.cfg = cfg
         self.commands: list[list[str]] = []
-        self.rows: dict[str, dict] = {}  # slug -> {id, is_active, sort_order}
+        self.rows: dict[str, dict] = {}  # slug -> {id, is_active, sort_order, hash}
         self.refs: dict[str, dict[str, int]] = {}  # slug -> {"table.col": count}
         self.fk_columns = [("conversation_participants", "character_id"), ("messages", "sender_character_id"),
                            ("character_memories", "character_id"), ("image_generations", "character_id")]
         self.mounted = True
+        self.image_files: dict[str, bytes] = {"old.yaml": b"name: old\n"}  # what a baked image contains
         self.sync_runs = 0
         self.typecheck_result = CommandResult(0, "", "")
         self.db_down = False
         self.deleted: list[str] = []
         self.sync_fail: dict[str, str] = {}
+        self.sync_flips_active = False  # simulate a (hypothetical) buggy sync that changes is_active
+        self.updates: list[str] = []  # every UPDATE statement seen
+
+    # what the bot container can read ---------------------------------------
+    def _visible(self) -> dict[str, bytes]:
+        if self.mounted:
+            root = self.cfg.bot_characters_dir
+            return {str(p.relative_to(root)): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+        return dict(self.image_files)
+
+    def rebuild(self) -> None:
+        """Bake the current host files into the image (what 'docker compose build' would do)."""
+        root = self.cfg.bot_characters_dir
+        self.image_files = {str(p.relative_to(root)): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+    def restart_bot(self) -> None:
+        """The bot syncs characters at startup (sync_characters_on_start)."""
+        self._sync()
 
     def run(self, cmd, input=None, cwd=None, timeout=120.0) -> CommandResult:
         self.commands.append(list(cmd))
@@ -116,32 +138,47 @@ class FakeRunner:
             return self.typecheck_result
         if "psql" in cmd:
             return self._psql(cmd, input or "")
-        args = cmd[len(self.cfg.telegram.container_exec):] if cmd[: len(self.cfg.telegram.container_exec)] == self.cfg.telegram.container_exec else cmd
+        prefix = self.cfg.telegram.container_exec
+        args = cmd[len(prefix):] if cmd[: len(prefix)] == prefix else cmd
         if args[:3] == ["python", "-m", "scripts.sync_characters"]:
             return self._sync()
         if args[:2] == ["test", "-f"]:
             rel = args[2].removeprefix(CONTAINER_DIR + "/")
-            return CommandResult(0 if self.mounted and (self.cfg.bot_characters_dir / rel).exists() else 1)
+            if self.cfg.telegram.container_avatars_dir and args[2].startswith(self.cfg.telegram.container_avatars_dir):
+                rel = "avatars/" + args[2].removeprefix(self.cfg.telegram.container_avatars_dir + "/")
+            return CommandResult(0 if rel in self._visible() else 1)
         if args[:2] == ["ls", "-1"]:
-            names = [p.name for p in self.cfg.bot_characters_dir.glob("*.yaml")] if self.mounted else ["old.yaml"]
+            names = sorted(k for k in self._visible() if "/" not in k and k.endswith(".yaml"))
             return CommandResult(0, "\n".join(names) + "\n")
+        if args == ["cat", "/proc/self/mountinfo"]:
+            extra = f"60 30 0:50 / {CONTAINER_DIR} rw - ext4 /dev/sda1 rw\n" if self.mounted else ""
+            return CommandResult(0, "29 1 0:26 / / rw - overlay overlay rw\n" + extra + "31 29 0:27 / /proc rw - proc proc rw\n")
         if args == ["true"]:
             return CommandResult(0)
         return CommandResult(127, "", f"unknown command {cmd}")
 
     def _sync(self) -> CommandResult:
         self.sync_runs += 1
-        created, unchanged = [], []
-        for path in sorted(self.cfg.bot_characters_dir.glob("*.yaml")):
-            slug = path.stem
-            if slug in self.sync_fail:
+        created, updated, unchanged = [], [], []
+        visible = self._visible()
+        for rel in sorted(k for k in visible if "/" not in k and k.endswith(".yaml")):
+            slug = rel.removesuffix(".yaml")
+            if slug in self.sync_fail or slug == "old":
                 continue
-            if slug in self.rows:
-                unchanged.append(slug)
-            else:
-                self.rows[slug] = {"id": f"uuid-{slug}", "is_active": True, "sort_order": len(self.rows)}
+            digest = hash(visible[rel])
+            row = self.rows.get(slug)
+            if row is None:
+                self.rows[slug] = {"id": f"uuid-{slug}", "is_active": True, "sort_order": len(self.rows), "hash": digest}
                 created.append(slug)
-        out = f"created:   {', '.join(created) or '-'}\nupdated:   -\nunchanged: {', '.join(unchanged) or '-'}\n"
+            elif row["hash"] != digest:
+                row["hash"] = digest  # text fields refreshed; is_active is the operator's decision and is kept
+                if self.sync_flips_active:
+                    row["is_active"] = True
+                updated.append(slug)
+            else:
+                unchanged.append(slug)
+        out = (f"created:   {', '.join(created) or '-'}\nupdated:   {', '.join(updated) or '-'}\n"
+               f"unchanged: {', '.join(unchanged) or '-'}\n")
         err = "".join(f"FAILED {s}: {r}\n" for s, r in self.sync_fail.items())
         return CommandResult(1 if err else 0, out, err)
 
@@ -160,6 +197,7 @@ class FakeRunner:
         if sql.startswith("SELECT id::text"):
             return CommandResult(0, f"{row['id']}|{str(row['is_active']).lower()}|{row['sort_order']}\n" if row else "")
         if sql.startswith("UPDATE characters SET is_active"):
+            self.updates.append(sql)
             if not row:
                 return CommandResult(0, "")
             row["is_active"] = "true" in sql.split("WHERE")[0]

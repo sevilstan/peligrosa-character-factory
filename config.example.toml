@@ -25,8 +25,15 @@ strict_enums = true              # bilinmeyen model/trait değerleri hata sayıl
 # Botun çalıştığı container'da komut çalıştırma ön eki. Bot doğrudan sunucuda çalışıyorsa boş bırak: container_exec = []
 container_exec = ["docker", "compose", "-f", "/opt/peligrosa/docker-compose.yml", "exec", "-T", "bot"]
 python = "python"
-# Container'ın characters/ klasörünü gördüğü yol. Doluysa araç mount'u doğrular; "" ise kontrol atlanır.
+# Container'ın characters/ klasörünü gördüğü yol. Doluysa araç dosyaların container'da görünüp görünmediğini
+# ve klasörün mount mu image'a COPY mi olduğunu doğrular; "" ise kontrol atlanır.
+# characters/ image'a COPY ediliyorsa yeni karakter için bot image rebuild + restart gerekir (araç yapmaz).
 container_characters_dir = "/app/characters"
+# Aşağıdakiler boş bırakılırsa botun kendi düzeni kullanılır (<bot_dir>/characters ve .../characters/avatars).
+# Yollarınız farklıysa buraya yazın (göreli yollar bot_dir'e göredir).
+characters_dir = ""
+avatars_dir = ""
+container_avatars_dir = ""   # boş = <container_characters_dir>/avatars
 # psql komutu (SQL stdin'den gönderilir). Aktif/pasif yapma ve güvenli silme için gerekli.
 psql_command = ["docker", "compose", "-f", "/opt/peligrosa/docker-compose.yml", "exec", "-T", "db", "psql", "-U", "USER", "-d", "DATABASE"]
 command_timeout_seconds = 120

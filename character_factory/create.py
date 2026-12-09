@@ -119,13 +119,22 @@ def _xavira_step(env: Env, state: State, v: Validated, retry_failed: bool) -> No
         env.say(f"Tahmini maliyet: {estimate if estimate is not None else 'bilinmiyor (config [xavira.estimated_cost_credits] ile ekleyebilirsin)'} kredi; gerçek maliyet cevaptan okunur")
         env.say(f"Mevcut bakiye   : {balance if balance is not None else 'okunamadı'} kredi")
         env.say(f"Idempotency-Key : {key}")
+        env.say("Not: aynı anahtarla tekrar çağrının ikinci kredi harcamadığı gerçek API'de henüz DOĞRULANMADI.")
+        if state.done("xavira_requested"):
+            before = x.get("credits_before")
+            env.say("UYARI: bu karakter için daha önce istek gönderilmiş ama cevap kaydedilemedi; aynı anahtarla tekrar soruluyor.")
+            if balance is not None and before is not None and balance < before:
+                env.say(f"  Bakiye {before} → {balance}: önceki istek için ücret ALINMIŞ görünüyor. Aynı anahtar işe yaramazsa ikinci ücret çıkabilir; "
+                        "emin değilsen önce Xavira panelinden son üretimlere bak.")
+            else:
+                env.say(f"  Bakiye değişmemiş ({balance}); önceki istek muhtemelen işlenmedi.")
         env.say("Gönderilecek JSON:")
         env.say(json.dumps(build_request(body), indent=2, ensure_ascii=False))
         if balance is not None and estimate is not None and balance < estimate:
             raise FactoryError(f"Bakiye ({balance}) tahmini maliyetten ({estimate}) az; istek gönderilmedi.")
         env.require("Bu isteği göndereyim mi? (kredi harcanır)", "Xavira isteği")
+        x["credits_before"] = balance  # set first: mark() saves the file, and a crash must not lose it
         state.mark("xavira_requested", key=key, attempt=x["attempt"], credits_before=balance)
-        x["credits_before"] = balance
         try:
             result = client.create_character(body, key)
         except XaviraError as exc:
@@ -184,11 +193,21 @@ def _write_step(env: Env, state: State, v: Validated, ctx, image) -> None:
     if problem:
         raise FactoryError(f"Son YAML geçersiz: {problem}")
 
+    side = env.telegram
+    existing = side.get_row(state.slug) if side.has_db else None
+    active = existing.is_active if existing is not None else True
+    if existing is not None and not existing.is_active:
+        env.say(f"NOT: '{state.slug}' Telegram veritabanında zaten var ve PASİF. Web kaydı da pasif yazılacak (tutarlılık); "
+                f"aktifleştirmek için sonra: set-active {state.slug} --on")
+    elif existing is not None:
+        env.say(f"NOT: '{state.slug}' Telegram veritabanında zaten var (aktif); metin alanları YAML'dan yenilenecek.")
+    state.data["db_row_existed"] = existing is not None
+
     writes: list[PlannedWrite] = [
         PlannedWrite(cfg.bot_characters_dir / f"{state.slug}.yaml", "telegram_yaml", yaml_text.encode("utf-8"), "image_character_id eklendi"),
         PlannedWrite(cfg.bot_avatars_dir / f"{state.slug}.{info.ext}", "telegram_avatar", data, "Telegram avatarı"),
     ]
-    writes += plan_web_changes(cfg, ctx, v.parsed.website_character, v.parsed.new_tags, v.parsed.new_groups, info.ext, data)
+    writes += plan_web_changes(cfg, ctx, v.parsed.website_character, v.parsed.new_tags, v.parsed.new_groups, info.ext, data, active)
 
     env.say("\n=== ÜRETİM DOSYALARINA YAZMA PLANI ===")
     env.say(render_plan(writes))
@@ -225,16 +244,18 @@ def _sync_step(env: Env, state: State, v: Validated, image) -> None:
     info, _ = image
     side = env.telegram
     side.require_container_files(state.slug, f"{state.slug}.{info.ext}")
-    row = side.get_row(state.slug) if side.has_db else None
-    if row is not None:
-        env.say(f"Veritabanında '{state.slug}' zaten var (aktif={row.is_active}); senkron atlanıyor.")
-        state.mark("db_synced", existing=True)
-        return
+    before = side.get_row(state.slug) if side.has_db else None
     t = env.cfg.telegram
     cmd = [*t.container_exec, t.python, "-m", "scripts.sync_characters"]
     env.say("\n=== TELEGRAM VERİTABANI SENKRONU ===")
     env.say("Komut: " + " ".join(cmd))
-    env.say("Eksik karakter için aktif satır oluşturur; mevcut karakterlerin aktifliğine, sırasına ve avatar_url değerine dokunmaz, hiçbir şey silmez.")
+    if before is None:
+        env.say("Eksik karakter için aktif satır oluşturur; mevcut karakterlere dokunmaz, hiçbir şey silmez.")
+    else:
+        env.say(f"Veritabanında '{state.slug}' zaten var (aktif={before.is_active}, sıra={before.sort_order}). Senkron yalnızca metin alanlarını "
+                "YAML'dan yeniler; is_active, sort_order ve avatar_url değerlerine dokunmaz.")
+        if not before.is_active:
+            env.say("  Karakter PASİF kalacak. Senkron onu aktifleştirmez; aktifleştirmek için: set-active " + state.slug + " --on")
     env.require("Senkronu çalıştırayım mı?", "Telegram DB senkronu")
     out = side.sync()
     env.say(out.raw.strip())
@@ -242,11 +263,28 @@ def _sync_step(env: Env, state: State, v: Validated, image) -> None:
         raise FactoryError(f"Senkron '{state.slug}' için hata verdi: {out.failed[state.slug]}")
     if state.slug not in out.created and state.slug not in out.unchanged and state.slug not in out.updated:
         raise FactoryError(f"Senkron çıktısında '{state.slug}' görünmüyor; botun characters klasörünü kontrol et.")
+    after = side.get_row(state.slug) if side.has_db else None
     if side.has_db:
-        row = side.get_row(state.slug)
-        if row is None or not row.is_active:
-            raise FactoryError("Senkron sonrası veritabanında aktif satır doğrulanamadı.")
-    state.mark("db_synced", created=state.slug in out.created)
+        if after is None:
+            raise FactoryError("Senkron sonrası veritabanında satır doğrulanamadı.")
+        if before is None and not after.is_active:
+            raise FactoryError("Yeni karakter senkron sonrası aktif değil; veritabanını kontrol et.")
+        if before is not None and after.is_active != before.is_active:
+            raise FactoryError(
+                f"Senkron beklenmedik şekilde is_active değerini değiştirdi ({before.is_active} → {after.is_active}); "
+                f"durumu kontrol et: status {state.slug}"
+            )
+        web_flag = _web_flag(env, state.slug)
+        if web_flag is not None and web_flag != after.is_active:
+            env.say(f"UYARI: Telegram aktif={after.is_active}, web aktif={web_flag}. Eşitlemek için: set-active {state.slug} --on/--off")
+    state.mark("db_synced", existing=before is not None, active=after.is_active if after else None)
+
+
+def _web_flag(env: Env, slug: str):
+    try:
+        return wc.entry_flag(env.cfg.web_catalog_path.read_text(encoding="utf-8"), slug, "isActive")
+    except OSError:
+        return None
 
 
 def _final_report(env: Env, state: State, v: Validated, image) -> None:
@@ -263,5 +301,11 @@ def _final_report(env: Env, state: State, v: Validated, image) -> None:
         str(Path(i["path"]).relative_to(cfg.web_dir)) for i in state.written if i["path"].startswith(web_root)
     )
     env.say(f"  2) Web: cd {cfg.web_dir} && git status && git add {' '.join(web_files)} && git commit")
-    env.say("  3) Web'i build edip yayınla; bot gerekiyorsa yeniden başlat (yeni YAML okunması için).")
+    env.say("  3) Web'i build edip yayınla.")
+    mount = env.telegram.mount_status()
+    if mount == "baked":
+        env.say("  4) Bot'un characters/ klasörü image'a COPY edilmiş: yeni YAML/avatar için bot image rebuild + restart gerekir.")
+    elif mount is None:
+        env.say("  4) Bot'un characters/ klasörü container'a mount değilse (image'a COPY) bot image rebuild + restart gerekir.")
+    env.say(f"  Telegram'da avatar, galeri kartında ve sohbet açılışında characters/avatars/{slug}.{info.ext} dosyasından gösterilir.")
     env.say(f"  Telegram: /start char_{slug}   Web: /characters/{slug}")

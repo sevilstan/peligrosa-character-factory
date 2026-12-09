@@ -269,13 +269,21 @@ def doctor(env: Env) -> int:
         res = env.runner.run([*cfg.telegram.container_exec, "true"], timeout=30)
         ok("bot container'ına erişildi") if res.ok else fail(f"bot container'ına erişilemedi: {res.stderr.strip()[:150]}")
         try:
+            mount = side.mount_status()
             missing = side.container_listing_differs()
-            if missing is None:
-                warn("container_characters_dir ayarlı değil; mount kontrolü yapılamıyor.")
+            if mount is None and missing is None:
+                warn("container_characters_dir ayarlı değil; mount durumu bilinmiyor. Image'a COPY ediliyorsa yeni karakter için rebuild + restart gerekir.")
+            elif mount == "baked":
+                warn("characters/ klasörü bot image'ına COPY edilmiş (volume mount YOK). Yeni karakter için: araç dosyaları yazar, "
+                     "sen bot image'ını REBUILD + RESTART edersin, sonra 'resume <slug>' DB senkronunu tamamlar. Araç rebuild/restart yapmaz.")
+                if missing:
+                    warn(f"Şu an container'daki image bu YAML'ları içermiyor: {', '.join(missing)}")
+            elif mount == "mounted":
+                ok("characters/ klasörü container'a volume olarak bağlı (rebuild gerekmez, dosyalar anında görünür)")
             elif missing:
-                warn(f"Container şu YAML'ları görmüyor: {', '.join(missing)}. Klasör mount değil ya da image'a gömülü; yeni karakter için rebuild gerekir.")
+                warn(f"Container şu YAML'ları görmüyor: {', '.join(missing)}. Klasör image'a gömülü olabilir; yeni karakter için rebuild + restart gerekir.")
             else:
-                ok("characters/ klasörü container içinde görünüyor (mount çalışıyor)")
+                ok("characters/ içeriği container'da görünüyor (mount tipi belirlenemedi)")
         except FactoryError as exc:
             fail(str(exc))
     else:

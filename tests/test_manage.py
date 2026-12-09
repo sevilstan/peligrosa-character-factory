@@ -207,13 +207,22 @@ def test_status_for_unknown_character(env):
 def test_doctor_ok_and_warnings(env, runner):
     assert doctor(env) == 0
     out = env.prompter.output
-    assert "mount çalışıyor" in out and "veritabanına psql ile bağlanıldı" in out and "kullanıma hazır" in out
+    assert "volume olarak bağlı" in out and "veritabanına psql ile bağlanıldı" in out and "kullanıma hazır" in out
 
 
-def test_doctor_detects_unmounted_characters_dir(env, runner):
+def test_doctor_says_clearly_that_baked_image_needs_rebuild_and_restart(env, runner):
     runner.mounted = False
+    assert doctor(env) == 0  # a warning, not a failure: this is a normal deployment shape
+    out = env.prompter.output
+    assert "COPY edilmiş" in out and "volume mount YOK" in out
+    assert "REBUILD + RESTART" in out and "resume <slug>" in out and "yapmaz" in out
+
+
+def test_doctor_lists_yamls_missing_from_the_image(env, runner, cfg):
+    runner.mounted = False
+    (cfg.bot_characters_dir / "newone.yaml").write_text("name: n\nslug: newone\n")
     doctor(env)
-    assert "rebuild gerekir" in env.prompter.output
+    assert "newone.yaml" in env.prompter.output
 
 
 def test_doctor_fails_on_missing_paths_and_db_down(env, runner, cfg):

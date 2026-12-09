@@ -4,6 +4,8 @@
 
 Bağımsız bir araçtır: bot ve web kodunu import etmez, yalnızca dosyalarını okur/yazar. Python 3.11+, bağımlılıklar: `PyYAML`, `Pillow`.
 
+> **Doğrulanmamış varsayım (Xavira idempotency):** Aynı `Idempotency-Key` ile tekrar çağrının ikinci kredi harcamadığı **gerçek API'de henüz doğrulanmadı**; yalnızca Xavira dokümanına ve sahte API testlerine dayanıyor. İlk gerçek üretimde bakiyeyi önce/sonra kontrol edip bunu birlikte doğrulayacağız; o zamana kadar bunu kesin bir garanti olarak değerlendirme. Araç, cevabı kaydedilememiş bir isteği tekrar sorarken bakiyeyi karşılaştırıp uyarı verir ve yine onay ister.
+
 ## Ne yapar, ne yapmaz
 
 | Yapar | Yapmaz |
@@ -32,6 +34,29 @@ python3 create_character.py doctor         # eksik/yanlış yapılandırmayı a�
 `doctor` şunları kontrol eder: yolların varlığı ve yazılabilirliği, web kataloğunun ve etiket gruplarının okunabilmesi, çeviri dosyalarının güvenle yeniden yazılabilir biçimde olması, `node_modules`, bot container'ına erişim, **`characters/` klasörünün container'a mount edilip edilmediği** (mount değilse yeni YAML için image rebuild gerekir; araç bunu yapmaz, açıkça uyarır), veritabanı bağlantısı ve API anahtarı varlığı.
 
 `config.toml` neler ayarlar: `[paths]` bot/web/çalışma klasörü; `[telegram] container_exec` (bot container'ında komut çalıştırma ön eki, bot doğrudan sunucuda çalışıyorsa boş), `container_characters_dir`, `psql_command`; `[web]` dosya yolları, diller ve tip kontrolü komutu; `[xavira]` adres, zaman aşımı ve isteğe bağlı tahmini maliyet tablosu. **Xavira modeli ve fiyatı kodda yoktur:** model `xavira.json`'dan, gerçek maliyet API cevabından gelir.
+
+## Bot image'ına COPY edilen `characters/` (rebuild + restart)
+
+Bu kurulumda `characters/` klasörü bot Docker image'ına **COPY** edilir, volume olarak bağlı değildir. Bu durumda araç dosyaları sunucudaki klasöre yazar ama bot container'ı onları ancak image yeniden oluşturulup bot yeniden başlatılınca görür. Araç bunu yapmaz; sırası şudur:
+
+1. `create` Xavira'yı çağırır, dosyaları yazar (YAML + avatar bot klasörüne, web dosyaları web klasörüne).
+2. Container dosyaları göremediği için **senkronu çalıştırmaz** ve durur: "COPY edilmiş, rebuild + restart gerekir, sonra `resume <slug>`".
+3. Sen bot image'ını rebuild edip restart edersin (botun açılışta kendi senkronu da çalışır; sorun değil).
+4. `python3 create_character.py resume <slug>`: Xavira'ya **gitmez**, dosyaları **yeniden yazmaz**, veritabanı senkronunu güvenle tamamlar. Satır bot açılışında zaten oluşmuşsa onu bulur, aktif/pasif durumuna dokunmaz.
+
+`doctor`, `/proc/self/mountinfo` üzerinden `characters/` klasörünün mount mu yoksa image içinde mi olduğunu söyler ve image'a gömülüyse bu adımları açıkça yazar.
+
+## Veritabanında zaten satırı olan karakter
+
+Senkron (`CharacterSyncService`) mevcut satırların **metin alanlarını** YAML'dan yeniler ama `is_active`, `sort_order` ve `avatar_url` değerlerine dokunmaz. Araç buna göre davranır:
+
+- Satır varsa durumu (aktif/pasif) okunur ve ekrana yazılır; senkron **yine de** (onayla) çalışır, çünkü metin alanlarını yenileyen odur.
+- Satır **pasifse**: web kaydı da **pasif** yazılır (Telegram ile web arasında tutarsızlık olmaz), senkron onu aktifleştirmez, araç da kendiliğinden aktifleştirmez. Aktifleştirmek için `set-active <slug> --on`.
+- Senkron sonrası `is_active` değişmişse (beklenmedik) işlem hata verir; web ile Telegram farklıysa uyarır.
+
+## Telegram'da karakter fotoğrafı
+
+Bot galeri kartında ve sohbet açılışında avatarı `characters/avatars/<slug>.<jpg|jpeg|png|webp>` dosyasından gösterir (dosya yoksa DB'deki `avatar_url` https adresine düşer). Araç Xavira avatarını tam bu dosya adıyla, görselin gerçek formatına uygun uzantıyla yazar ve aynı dosyayı web'e koyar; yani karakter oluşunca Telegram'da fotoğraf görünür (image COPY edildiği için rebuild + restart sonrası). Senkron `avatar_url`'e dokunmadığı için araç da onu doldurmaz. Yollar `config.toml`'da değişken olarak tanımlıdır (boşsa botun kendi düzeni): `[telegram] characters_dir`, `avatars_dir`, `container_avatars_dir`.
 
 ## Kullanım
 
@@ -74,7 +99,7 @@ python3 create_character.py rollback mira          # aracın yazdığı dosyalar
 ## Güvenlik ve kurtarma
 
 - **Anahtar:** ortam değişkeni → `.env` (izin uyarısı verir) → gizli prompt. Yalnızca bellekte tutulur; durum dosyasına, arşive, loga yazılmaz (loglar maskelenir); görsel indirme isteğine eklenmez.
-- **İdempotency:** Xavira isteği `Idempotency-Key: pcf-<slug>` ile gider. İstek yazılmadan **önce** durum dosyasına işlenir, Xavira `character_id` cevabı gelir gelmez kaydedilir. İstek gitti ama cevap kaydedilemediyse aynı anahtarla tekrar sorulur (aynı sonuç, tek ücret). Karakter oluştuktan sonra `xavira.json` değiştirilemez. Başarısız üretim (Xavira iade eder) için yeniden deneme yalnızca `--retry` ile yapılır.
+- **İdempotency (doğrulanmadı, yukarıdaki not):** Xavira isteği `Idempotency-Key: pcf-<slug>` ile gider. İstek yazılmadan **önce** durum dosyasına işlenir, Xavira `character_id` cevabı gelir gelmez kaydedilir. İstek gitti ama cevap kaydedilemediyse aynı anahtarla tekrar sorulur (aynı sonuç, tek ücret). Karakter oluştuktan sonra `xavira.json` değiştirilemez. Başarısız üretim (Xavira iade eder) için yeniden deneme yalnızca `--retry` ile yapılır.
 - **Yazma:** hepsi-ya-hiç; mevcut dosyaların yedeği `work_dir/backups/<slug>/` altına alınır, bir yazma hata verirse yazılanlar geri yüklenir. Yazmadan sonra web tip kontrolü (`tsc --noEmit`, build değil) çalışır; hata verirse her şey geri alınır. `node_modules` yoksa atlanır ve söylenir.
 - **Silme:** `characters` tablosuna bağlı **her** yabancı anahtar tablosu şemadan keşfedilip sayılır (sohbet, mesaj, hafıza, ilişki, duygu, görsel kaydı, ileride eklenecek tablolar dahil). Bir tane bile kayıt varsa silinmez; pasife almayı önerir. Silme yalnızca slug yazılarak onaylanır, önce yedek (`work_dir/deleted/`), sonra veritabanı, sonra dosyalar. Veritabanına erişilemiyorsa silme reddedilir. Not: Xavira'daki karakter silinmez.
 - **Çalışma klasörü** (`work_dir`): `state/<slug>.json` (ilerleme), `characters/<slug>/` (üç orijinal dosya + avatar arşivi), `backups/`, `deleted/`, `logs/factory.log`.
@@ -91,7 +116,7 @@ Testler gerçek Xavira'yı veya sunucuyu kullanmaz: sahte Xavira API'si (async +
 ## Bilinen sınırlamalar
 
 - Xavira'daki karakter silinemez; `delete` yalnızca Peligrosa tarafını temizler.
-- Xavira'nın aynı `Idempotency-Key` ile cevabı tekrar vermesi dokümana göre beklenen davranıştır; ilk gerçek kullanımda doğrulanmalı.
+- **Xavira idempotency davranışı doğrulanmadı:** aynı anahtarla tekrar çağrının ikinci kredi harcamadığını gerçek API'de ilk üretimde birlikte doğrulayacağız; doğrulanana kadar kesin garanti değildir.
 - Web katalog düzenlemesi `export const CHARACTERS` dizisi ve `TAG_GROUPS` nesnesi biçimine bağlıdır; farklı bir yapıya geçilirse `doctor`/doğrulama açık hata verir ve dosyaya dokunmaz.
-- `characters/` container'a mount değilse (image'a gömülü) araç senkronu çalıştırmaz ve rebuild gerektiğini söyler; rebuild/restart araç tarafından yapılmaz.
+- `characters/` image'a COPY edildiği için yeni karakter bot image rebuild + restart gerektirir; araç senkronu çalıştırmaz, bunu söyler ve `resume` ile devam eder; rebuild/restart araç tarafından yapılmaz.
 - Avatar oranı 3:4'ten farklıysa uyarır, görseli kırpmaz.

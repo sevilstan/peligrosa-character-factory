@@ -33,6 +33,11 @@ class TelegramConfig:
     container_exec: list[str] = field(default_factory=list)
     python: str = "python"
     container_characters_dir: str = ""  # where the container sees characters/; "" = skip check
+    # Where the bot reads YAML files and avatar pictures ON THIS MACHINE. Empty = the bot's own
+    # layout (<bot_dir>/characters and <bot_dir>/characters/avatars). Relative paths start at bot_dir.
+    characters_dir: str = ""
+    avatars_dir: str = ""
+    container_avatars_dir: str = ""  # where the container sees avatars; "" = <container_characters_dir>/avatars
     # Full command that opens psql on the bot database; SQL is sent on stdin.
     psql_command: list[str] = field(default_factory=list)
     command_timeout_seconds: float = 120.0
@@ -63,11 +68,17 @@ class Config:
     # derived locations ---------------------------------------------------
     @property
     def bot_characters_dir(self) -> Path:
-        return self.bot_dir / "characters"
+        return self._under_bot(self.telegram.characters_dir, self.bot_dir / "characters")
 
     @property
     def bot_avatars_dir(self) -> Path:
-        return self.bot_dir / "characters" / "avatars"
+        return self._under_bot(self.telegram.avatars_dir, self.bot_characters_dir / "avatars")
+
+    def _under_bot(self, configured: str, default: Path) -> Path:
+        if not configured:
+            return default
+        path = Path(configured)
+        return path if path.is_absolute() else self.bot_dir / path
 
     @property
     def web_catalog_path(self) -> Path:
@@ -133,6 +144,9 @@ def parse_config(data: dict, source: Path | None = None) -> Config:
         container_exec=_str_list(t.get("container_exec", []), "[telegram] container_exec") if t.get("container_exec") else [],
         python=t.get("python", "python"),
         container_characters_dir=t.get("container_characters_dir", ""),
+        characters_dir=t.get("characters_dir", ""),
+        avatars_dir=t.get("avatars_dir", ""),
+        container_avatars_dir=t.get("container_avatars_dir", ""),
         psql_command=_str_list(t["psql_command"], "[telegram] psql_command") if t.get("psql_command") else [],
         command_timeout_seconds=float(t.get("command_timeout_seconds", 120.0)),
     )

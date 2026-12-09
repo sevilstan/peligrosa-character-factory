@@ -165,11 +165,12 @@ def restore_from_manifest(state: State) -> list[str]:
 
 def plan_web_changes(
     cfg: Config, ctx: WebContext, character: dict, new_tags: list[dict], new_groups: list[dict], image_ext: str, image: bytes,
+    active: bool = True,
 ) -> list[PlannedWrite]:
     """All website files that must change for one new character."""
     writes: list[PlannedWrite] = []
     ch = dict(character)
-    ch["isActive"] = True
+    ch["isActive"] = active  # True for a brand-new character; mirrors the database row when one already exists
     ident = ch["id"]
 
     catalog = ctx.catalog_text
