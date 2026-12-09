@@ -1,0 +1,50 @@
+# Character Factory ayarları. Bu dosyayı config.toml olarak kopyala ve doldur.
+# Sunucuya özel hiçbir değer araç kodunda sabit değildir; hepsi buradadır.
+# Kurulumdan sonra doğrulamak için:  python3 create_character.py doctor
+
+[paths]
+bot_dir  = "/opt/peligrosa"                                # Telegram botu (içinde characters/ var)
+web_dir  = "/opt/peligrosa-web"                            # Next.js web sitesi
+work_dir = "/opt/peligrosa-tools/character_factory"        # arşiv, durum, yedek ve log burada tutulur
+
+[xavira]
+base_url = "https://api.xavira.ai"
+api_key_env = "XAVIRA_API_KEY"   # anahtar bu ortam değişkeninden, yoksa .env dosyasından, yoksa gizli sorulur
+poll_interval_seconds = 2
+timeout_seconds = 300
+max_retries = 3
+strict_enums = true              # bilinmeyen model/trait değerleri hata sayılsın (false: uyarı)
+
+# Kredi onayında gösterilen TAHMİNİ maliyet (kendi hesabındaki fiyatlara göre doldur).
+# Gerçek maliyet her zaman API cevabından okunur. Boş bırakılabilir.
+[xavira.estimated_cost_credits]
+# "realistic-sharp-v1" = 1
+# "realistic-v2" = 2
+
+[telegram]
+# Botun çalıştığı container'da komut çalıştırma ön eki. Bot doğrudan sunucuda çalışıyorsa boş bırak: container_exec = []
+container_exec = ["docker", "compose", "-f", "/opt/peligrosa/docker-compose.yml", "exec", "-T", "bot"]
+python = "python"
+# Container'ın characters/ klasörünü gördüğü yol. Doluysa araç dosyaların container'da görünüp görünmediğini
+# ve klasörün mount mu image'a COPY mi olduğunu doğrular; "" ise kontrol atlanır.
+# characters/ image'a COPY ediliyorsa yeni karakter için bot image rebuild + restart gerekir (araç yapmaz).
+container_characters_dir = "/app/characters"
+# Aşağıdakiler boş bırakılırsa botun kendi düzeni kullanılır (<bot_dir>/characters ve .../characters/avatars).
+# Yollarınız farklıysa buraya yazın (göreli yollar bot_dir'e göredir).
+characters_dir = ""
+avatars_dir = ""
+container_avatars_dir = ""   # boş = <container_characters_dir>/avatars
+# psql komutu (SQL stdin'den gönderilir). Aktif/pasif yapma ve güvenli silme için gerekli.
+psql_command = ["docker", "compose", "-f", "/opt/peligrosa/docker-compose.yml", "exec", "-T", "db", "psql", "-U", "USER", "-d", "DATABASE"]
+command_timeout_seconds = 120
+
+[web]
+catalog_file = "src/data/characters.ts"
+filter_config_file = "src/lib/characterConfig.ts"
+locales_file = "src/lib/locales.ts"
+messages_dir = "src/messages"
+images_dir = "public/characters"
+required_locales = ["en", "tr"]
+# Yalnızca tip kontrolü (build/deploy DEĞİL). Boş liste = çalıştırma.
+typecheck_command = ["npx", "--no-install", "tsc", "--noEmit", "--incremental", "false"]
+typecheck_timeout_seconds = 600

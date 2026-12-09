@@ -1,0 +1,324 @@
+{
+  "meta": {
+    "title": "Peligrosa | Connections beyond imagination",
+    "description": "Meet the Peligrosa characters on Telegram. Choose yours and start a conversation."
+  },
+  "nav": {
+    "home": "Home",
+    "characters": "Characters",
+    "features": "Features",
+    "faq": "FAQ",
+    "cta": "Open in Telegram",
+    "menu": "Open menu",
+    "close": "Close menu",
+    "pricing": "Pricing",
+    "blog": "Blog",
+    "language": "Language"
+  },
+  "hero": {
+    "cta": "Open in Telegram",
+    "note": "Free to start. 18+ only. Works on every device that runs Telegram.",
+    "pause": "Pause slideshow",
+    "play": "Play slideshow",
+    "badge": "18+ · Uncensored",
+    "chips": [
+      "Uncensored",
+      "18+ only",
+      "Your rules"
+    ]
+  },
+  "slides": [
+    {
+      "title": "Peligrosa lives in your Telegram.",
+      "sub": "Open the bot, choose your character and start talking. Nothing to install."
+    },
+    {
+      "title": "Different voices, one chat.",
+      "sub": "Several characters can take part in the same conversation."
+    },
+    {
+      "title": "Meet the characters.",
+      "sub": "Six characters, each with a personality of their own. Who will you talk to first?"
+    },
+    {
+      "title": "Six characters. Endless conversations.",
+      "sub": "Pick the one that fits your mood and say hello."
+    },
+    {
+      "title": "Uncensored. Adults only.",
+      "sub": "Peligrosa is an 18+ platform. Adult themes, no filters, your rules."
+    }
+  ],
+  "chat": [
+    {
+      "from": "user",
+      "text": "Hey, are you there?"
+    },
+    {
+      "from": "bot",
+      "text": "Always. I was hoping you'd stop by."
+    },
+    {
+      "from": "bot",
+      "text": "How's your day going?"
+    }
+  ],
+  "characters": {
+    "title": "Find your kind of connection.",
+    "sub": "Six characters, each with a personality of their own.",
+    "meet": "Meet",
+    "rolePh": "Roleplay: coming soon",
+    "photoSoon": "Photo coming soon",
+    "prev": "Previous character",
+    "next": "Next character",
+    "goTo": "Go to character",
+    "detail": {
+      "start": "Chat with {name} on Telegram",
+      "all": "All characters",
+      "others": "Other characters",
+      "meta": "Meet {name} on Peligrosa and start a conversation on Telegram.",
+      "intro": "Introduction",
+      "personality": "Personality",
+      "opening": "Sample opening message",
+      "adult": "All characters are adults (18+).",
+      "tagsLabel": "Tags",
+      "ph": "Coming soon."
+    },
+    "viewAll": "See all characters",
+    "list": {
+      "title": "Meet the characters",
+      "sub": "Browse, search and filter. Open a profile, then continue the conversation on Telegram.",
+      "searchLabel": "Search characters",
+      "searchPh": "Search by name",
+      "reset": "Clear filters",
+      "results": "{n} characters",
+      "one": "1 character",
+      "noneTitle": "No characters match",
+      "noneText": "Try removing a filter or searching a different name.",
+      "adultNote": "All characters are adults (18+).",
+      "filters": "Filters",
+      "groups": {
+        "appearance": "Appearance",
+        "category": "Adult category",
+        "personality": "Personality",
+        "age": "Age"
+      },
+      "tags": {
+        "redhead": "Redhead",
+        "blonde": "Blonde",
+        "brunette": "Brunette",
+        "curvy": "Curvy",
+        "slim": "Slim",
+        "young-adult": "Young Adult (18+)",
+        "mature": "Mature",
+        "milf": "MILF",
+        "confident": "Confident",
+        "playful": "Playful",
+        "elegant": "Elegant",
+        "shy": "Shy",
+        "romantic": "Romantic"
+      },
+      "metaDesc": "Browse the Peligrosa characters, filter by appearance and personality, and start chatting on Telegram.",
+      "ageChip": "Age {n}"
+    },
+    "new": "New",
+    "tagPage": {
+      "sub": "Characters with this tag.",
+      "empty": "No characters have this tag yet.",
+      "all": "All characters"
+    }
+  },
+  "preview": {
+    "title": "Not just replies. Real conversations.",
+    "sub": "A look at what chatting with a character can feel like.",
+    "label": "Preview",
+    "online": "Online",
+    "demo": "Visual demo only, not a live conversation.",
+    "msgs": [
+      {
+        "from": "user",
+        "text": "Hey, are you there?"
+      },
+      {
+        "from": "bot",
+        "text": "Always. I was hoping you'd stop by."
+      },
+      {
+        "from": "user",
+        "text": "Tell me what you've been up to."
+      }
+    ],
+    "final": "I'll tell you everything. Where should we start?"
+  },
+  "features": {
+    "title": "More than a chatbot.",
+    "sub": "Characters, conversations and a few things that make them feel alive.",
+    "soon": "Coming soon",
+    "items": [
+      {
+        "title": "Distinct personalities",
+        "text": "Every character has a unique personality."
+      },
+      {
+        "title": "Conversations with continuity",
+        "text": "Build conversations that can remember relevant context."
+      },
+      {
+        "title": "Group conversations",
+        "text": "Different characters can interact in the same conversation."
+      },
+      {
+        "title": "Always within reach",
+        "text": "Access Peligrosa through Telegram."
+      },
+      {
+        "title": "Your language",
+        "text": "Use Peligrosa in English or Turkish."
+      },
+      {
+        "title": "A living experience",
+        "text": "An experience designed to grow with new features."
+      }
+    ]
+  },
+  "steps": {
+    "title": "How to get started",
+    "items": [
+      {
+        "title": "Open Telegram",
+        "text": "Tap the button on this page and the bot opens in Telegram."
+      },
+      {
+        "title": "Choose your character",
+        "text": "Pick the personality you want to talk to."
+      },
+      {
+        "title": "Start your conversation",
+        "text": "Write your first message and the conversation begins."
+      }
+    ]
+  },
+  "why": {
+    "title": "Designed for connections that stay with you.",
+    "text": "Peligrosa is built around characters, not menus. Each one has a personality of their own, and every conversation is a way to get to know them better.",
+    "cards": [
+      {
+        "title": "Characters with personality",
+        "text": "Six distinct characters to choose from."
+      },
+      {
+        "title": "Roleplay your way",
+        "text": "Step into roles and scenarios with your character."
+      },
+      {
+        "title": "Rare by design",
+        "text": "Not like the other AI companions you have tried."
+      }
+    ]
+  },
+  "faq": {
+    "title": "Questions",
+    "items": [
+      {
+        "q": "Do I need to install anything?",
+        "a": "No. You only need Telegram. Peligrosa works inside the app you already use."
+      },
+      {
+        "q": "Is Peligrosa free to start?",
+        "a": "Yes, you can open the bot and start for free."
+      },
+      {
+        "q": "Which languages are supported?",
+        "a": "English and Turkish."
+      },
+      {
+        "q": "How do I start chatting?",
+        "a": "Open the bot in Telegram, press Start, choose a character and write your first message."
+      },
+      {
+        "q": "Is Peligrosa available on mobile and desktop?",
+        "a": "Yes. Peligrosa runs inside Telegram, so it works wherever Telegram does: phone, tablet and desktop."
+      },
+      {
+        "q": "Is Peligrosa for adults only?",
+        "a": "Yes. Peligrosa is for people aged 18 or older, and every character is an adult."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Your next connection starts here.",
+    "text": "Open Telegram, choose a character and say hello.",
+    "button": "Open in Telegram"
+  },
+  "footer": {
+    "tagline": "Connections beyond imagination.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "soon": "coming soon",
+    "rights": "All rights reserved.",
+    "adult": "Peligrosa is for adults (18+). All characters are adults.",
+    "cookies": "Cookie settings"
+  },
+  "pricing": {
+    "title": "Simple to start.",
+    "sub": "Begin for free. Premium details are coming soon.",
+    "soon": "Coming soon",
+    "badge": "Soon",
+    "cta": "Open in Telegram",
+    "note": "Plans and prices may change before launch."
+  },
+  "blog": {
+    "title": "Blog",
+    "sub": "Guides and updates about Peligrosa.",
+    "read": "Read more",
+    "back": "All posts",
+    "cta": "Open in Telegram",
+    "metaDesc": "Guides and updates about Peligrosa."
+  },
+  "notifs": [
+    {
+      "text": "Hey, are you free to talk?"
+    },
+    {
+      "text": "I saved you a seat."
+    },
+    {
+      "text": "Tell me everything!"
+    }
+  ],
+  "uncensored": {
+    "eyebrow": "18+ only",
+    "title": "Uncensored. Unfiltered. Yours.",
+    "text": "Peligrosa is built for adults. Conversations can go where you want them to, with no filters standing in the way.",
+    "points": [
+      {
+        "title": "Adults only",
+        "text": "Every character is an adult (18+)."
+      },
+      {
+        "title": "Uncensored conversations",
+        "text": "Adult themes are welcome."
+      },
+      {
+        "title": "You set the tone",
+        "text": "Sweet, playful or bold: it is your story."
+      }
+    ],
+    "lock": "Open Telegram to continue the conversation",
+    "cta": "Open in Telegram",
+    "adult": "You must be 18 or older to use Peligrosa."
+  },
+  "ageGate": {
+    "title": "Adults only",
+    "text": "Peligrosa contains adult themes and is only for people aged 18 or older. Are you 18 or older?",
+    "yes": "I'm 18 or older",
+    "no": "Leave",
+    "note": "By entering, you confirm you are of legal age in your country."
+  },
+  "consent": {
+    "title": "Cookies and analytics",
+    "text": "We use Google Analytics, loaded through Google Tag Manager, to understand how the site is used. It only runs if you accept. We never send personal details or chat content.",
+    "accept": "Accept",
+    "reject": "Reject"
+  }
+}

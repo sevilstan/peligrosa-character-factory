@@ -1,0 +1,16 @@
+[project]
+name = "peligrosa-character-factory"
+version = "0.1.0"
+description = "Creates Peligrosa characters for the Telegram bot and the website from three input files."
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6.0", "Pillow>=10.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.setuptools]
+packages = ["character_factory"]
