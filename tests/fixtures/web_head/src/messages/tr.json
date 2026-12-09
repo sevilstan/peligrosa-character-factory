@@ -1,0 +1,324 @@
+{
+  "meta": {
+    "title": "Peligrosa | Hayal ötesi bağlar",
+    "description": "Peligrosa karakterleriyle Telegram'da tanış. Birini seç ve sohbete başla."
+  },
+  "nav": {
+    "home": "Ana Sayfa",
+    "characters": "Karakterler",
+    "features": "Özellikler",
+    "faq": "SSS",
+    "cta": "Telegram'da Aç",
+    "menu": "Menüyü aç",
+    "close": "Menüyü kapat",
+    "pricing": "Fiyatlar",
+    "blog": "Blog",
+    "language": "Dil"
+  },
+  "hero": {
+    "cta": "Telegram'da Aç",
+    "note": "Başlamak ücretsiz. Yalnızca 18+. Telegram çalışan her cihazda kullanılır.",
+    "pause": "Slayt gösterisini duraklat",
+    "play": "Slayt gösterisini oynat",
+    "badge": "18+ · Sansürsüz",
+    "chips": [
+      "Sansürsüz",
+      "Sadece 18+",
+      "Kurallar senin"
+    ]
+  },
+  "slides": [
+    {
+      "title": "Peligrosa, Telegram'ının içinde.",
+      "sub": "Botu aç, karakterini seç ve konuşmaya başla. Kurulum yok."
+    },
+    {
+      "title": "Farklı sesler, tek sohbet.",
+      "sub": "Birden fazla karakter aynı sohbete katılabilir."
+    },
+    {
+      "title": "Karakterlerle tanış.",
+      "sub": "Altı karakter, her birinin kendine ait bir kişiliği var. İlk kiminle konuşacaksın?"
+    },
+    {
+      "title": "Altı karakter. Bitmeyen sohbetler.",
+      "sub": "Ruh haline uyanı seç ve merhaba de."
+    },
+    {
+      "title": "Sansürsüz. Sadece yetişkinler için.",
+      "sub": "Peligrosa 18+ bir platformdur. Yetişkin temalar, filtre yok, kurallar senin."
+    }
+  ],
+  "chat": [
+    {
+      "from": "user",
+      "text": "Selam, orada mısın?"
+    },
+    {
+      "from": "bot",
+      "text": "Hep buradayım. Uğrayacağını umuyordum."
+    },
+    {
+      "from": "bot",
+      "text": "Günün nasıl geçiyor?"
+    }
+  ],
+  "characters": {
+    "title": "Sana uygun bağı keşfet.",
+    "sub": "Altı karakter, her birinin kendine ait bir kişiliği var.",
+    "meet": "Tanış",
+    "rolePh": "Roleplay: yakında",
+    "photoSoon": "Fotoğraf yakında",
+    "prev": "Önceki karakter",
+    "next": "Sonraki karakter",
+    "goTo": "Karaktere git",
+    "detail": {
+      "start": "{name} ile Telegram'da sohbet et",
+      "all": "Tüm karakterler",
+      "others": "Diğer karakterler",
+      "meta": "{name} ile Peligrosa'da tanış ve Telegram'da sohbete başla.",
+      "intro": "Tanıtım",
+      "personality": "Kişilik",
+      "opening": "Örnek açılış mesajı",
+      "adult": "Tüm karakterler yetişkindir (18+).",
+      "tagsLabel": "Etiketler",
+      "ph": "Yakında."
+    },
+    "viewAll": "Tüm karakterleri gör",
+    "list": {
+      "title": "Karakterlerle tanış",
+      "sub": "Göz at, ara ve filtrele. Bir profili aç, sohbete Telegram'da devam et.",
+      "searchLabel": "Karakter ara",
+      "searchPh": "İsme göre ara",
+      "reset": "Filtreleri temizle",
+      "results": "{n} karakter",
+      "one": "1 karakter",
+      "noneTitle": "Eşleşen karakter yok",
+      "noneText": "Bir filtreyi kaldırmayı ya da başka bir isim aramayı dene.",
+      "adultNote": "Tüm karakterler yetişkindir (18+).",
+      "filters": "Filtreler",
+      "groups": {
+        "appearance": "Görünüm",
+        "category": "Yetişkin kategorisi",
+        "personality": "Kişilik",
+        "age": "Yaş"
+      },
+      "tags": {
+        "redhead": "Kızıl saçlı",
+        "blonde": "Sarışın",
+        "brunette": "Esmer",
+        "curvy": "Dolgun",
+        "slim": "İnce",
+        "young-adult": "Genç Yetişkin (18+)",
+        "mature": "Olgun",
+        "milf": "MILF",
+        "confident": "Kendinden emin",
+        "playful": "Eğlenceli",
+        "elegant": "Zarif",
+        "shy": "Utangaç",
+        "romantic": "Romantik"
+      },
+      "metaDesc": "Peligrosa karakterlerine göz at, görünüme ve kişiliğe göre filtrele, Telegram'da sohbete başla.",
+      "ageChip": "{n} yaşında"
+    },
+    "new": "Yeni",
+    "tagPage": {
+      "sub": "Bu etikete sahip karakterler.",
+      "empty": "Bu etikete sahip karakter henüz yok.",
+      "all": "Tüm karakterler"
+    }
+  },
+  "preview": {
+    "title": "Sadece cevap değil. Gerçek sohbetler.",
+    "sub": "Bir karakterle sohbet etmenin nasıl hissettirdiğine bir bakış.",
+    "label": "Önizleme",
+    "online": "Çevrimiçi",
+    "demo": "Yalnızca görsel demo, canlı bir sohbet değildir.",
+    "msgs": [
+      {
+        "from": "user",
+        "text": "Selam, orada mısın?"
+      },
+      {
+        "from": "bot",
+        "text": "Hep buradayım. Uğrayacağını umuyordum."
+      },
+      {
+        "from": "user",
+        "text": "Neler yaptığını anlat bana."
+      }
+    ],
+    "final": "Hepsini anlatırım. Nereden başlayalım?"
+  },
+  "features": {
+    "title": "Bir sohbet botundan fazlası.",
+    "sub": "Karakterler, sohbetler ve onları canlı hissettiren birkaç detay.",
+    "soon": "Yakında",
+    "items": [
+      {
+        "title": "Farklı kişilikler",
+        "text": "Her karakterin kendine özgü bir kişiliği var."
+      },
+      {
+        "title": "Süreklilik taşıyan sohbetler",
+        "text": "İlgili bağlamı hatırlayabilen sohbetler kur."
+      },
+      {
+        "title": "Grup sohbetleri",
+        "text": "Farklı karakterler aynı sohbette etkileşime girebilir."
+      },
+      {
+        "title": "Her zaman elinin altında",
+        "text": "Peligrosa'ya Telegram üzerinden ulaş."
+      },
+      {
+        "title": "Senin dilin",
+        "text": "Peligrosa'yı İngilizce ya da Türkçe kullan."
+      },
+      {
+        "title": "Yaşayan bir deneyim",
+        "text": "Yeni özelliklerle büyümek üzere tasarlanmış bir deneyim."
+      }
+    ]
+  },
+  "steps": {
+    "title": "Nasıl başlarım?",
+    "items": [
+      {
+        "title": "Telegram'ı aç",
+        "text": "Sayfadaki butona dokun, bot Telegram'da açılır."
+      },
+      {
+        "title": "Karakterini seç",
+        "text": "Konuşmak istediğin kişiliği seç."
+      },
+      {
+        "title": "Sohbetine başla",
+        "text": "İlk mesajını yaz, sohbet başlasın."
+      }
+    ]
+  },
+  "why": {
+    "title": "Seninle kalan bağlar için tasarlandı.",
+    "text": "Peligrosa menüler etrafında değil, karakterler etrafında kuruldu. Her birinin kendine ait bir kişiliği var ve her sohbet onları biraz daha tanımanın bir yolu.",
+    "cards": [
+      {
+        "title": "Kişilikli karakterler",
+        "text": "Aralarından seçebileceğin altı farklı karakter."
+      },
+      {
+        "title": "Roleplay, senin tarzında",
+        "text": "Karakterinle roller ve senaryolara gir."
+      },
+      {
+        "title": "Tasarım gereği nadir",
+        "text": "Denediğin diğer yapay zekâ arkadaşlara benzemez."
+      }
+    ]
+  },
+  "faq": {
+    "title": "Sorular",
+    "items": [
+      {
+        "q": "Bir şey kurmam gerekiyor mu?",
+        "a": "Hayır. Sadece Telegram yeterli. Peligrosa, zaten kullandığın uygulamanın içinde çalışır."
+      },
+      {
+        "q": "Peligrosa'ya başlamak ücretsiz mi?",
+        "a": "Evet, botu açıp ücretsiz başlayabilirsin."
+      },
+      {
+        "q": "Hangi diller destekleniyor?",
+        "a": "İngilizce ve Türkçe."
+      },
+      {
+        "q": "Sohbete nasıl başlarım?",
+        "a": "Botu Telegram'da aç, Başlat'a bas, bir karakter seç ve ilk mesajını yaz."
+      },
+      {
+        "q": "Peligrosa mobilde ve masaüstünde kullanılabilir mi?",
+        "a": "Evet. Peligrosa Telegram'ın içinde çalıştığı için Telegram'ın olduğu her yerde çalışır: telefon, tablet ve bilgisayar."
+      },
+      {
+        "q": "Peligrosa sadece yetişkinler için mi?",
+        "a": "Evet. Peligrosa 18 yaş ve üzeri kişiler içindir ve tüm karakterler yetişkindir."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Bir sonraki bağın burada başlıyor.",
+    "text": "Telegram'ı aç, bir karakter seç ve merhaba de.",
+    "button": "Telegram'da Aç"
+  },
+  "footer": {
+    "tagline": "Hayal ötesi bağlar.",
+    "privacy": "Gizlilik Politikası",
+    "terms": "Kullanım Şartları",
+    "soon": "yakında",
+    "rights": "Tüm hakları saklıdır.",
+    "adult": "Peligrosa yetişkinler (18+) içindir. Tüm karakterler yetişkindir.",
+    "cookies": "Çerez ayarları"
+  },
+  "pricing": {
+    "title": "Başlamak çok kolay.",
+    "sub": "Ücretsiz başla. Premium detayları yakında.",
+    "soon": "Yakında",
+    "badge": "Yakında",
+    "cta": "Telegram'da Aç",
+    "note": "Planlar ve fiyatlar yayından önce değişebilir."
+  },
+  "blog": {
+    "title": "Blog",
+    "sub": "Peligrosa hakkında rehberler ve güncellemeler.",
+    "read": "Devamını oku",
+    "back": "Tüm yazılar",
+    "cta": "Telegram'da Aç",
+    "metaDesc": "Peligrosa hakkında rehberler ve güncellemeler."
+  },
+  "notifs": [
+    {
+      "text": "Selam, konuşmaya müsait misin?"
+    },
+    {
+      "text": "Sana bir yer ayırdım."
+    },
+    {
+      "text": "Hepsini anlat bana!"
+    }
+  ],
+  "uncensored": {
+    "eyebrow": "Sadece 18+",
+    "title": "Sansürsüz. Filtresiz. Senin.",
+    "text": "Peligrosa yetişkinler için tasarlandı. Sohbet, önünde filtre olmadan istediğin yöne gidebilir.",
+    "points": [
+      {
+        "title": "Sadece yetişkinler",
+        "text": "Tüm karakterler yetişkindir (18+)."
+      },
+      {
+        "title": "Sansürsüz sohbet",
+        "text": "Yetişkin temalar serbest."
+      },
+      {
+        "title": "Tonu sen belirlersin",
+        "text": "Tatlı, eğlenceli ya da cesur: hikâye senin."
+      }
+    ],
+    "lock": "Sohbete devam etmek için Telegram'ı aç",
+    "cta": "Telegram'da Aç",
+    "adult": "Peligrosa'yı kullanmak için 18 yaşında veya daha büyük olmalısın."
+  },
+  "ageGate": {
+    "title": "Sadece yetişkinler",
+    "text": "Peligrosa yetişkin temalar içerir ve yalnızca 18 yaş ve üzeri kişiler içindir. 18 yaşında veya daha büyük müsün?",
+    "yes": "18 yaşında veya daha büyüğüm",
+    "no": "Ayrıl",
+    "note": "Giriş yaparak ülkende yasal yaşta olduğunu onaylarsın."
+  },
+  "consent": {
+    "title": "Çerezler ve analitik",
+    "text": "Siteyi nasıl kullandığını anlamak için Google Tag Manager üzerinden yüklenen Google Analytics'i kullanıyoruz. Yalnızca kabul edersen çalışır. Kişisel bilgi ya da sohbet içeriği göndermeyiz.",
+    "accept": "Kabul et",
+    "reject": "Reddet"
+  }
+}

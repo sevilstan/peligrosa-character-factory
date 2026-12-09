@@ -1,0 +1,14 @@
+{
+  "model_id": "realistic-sharp-v1",
+  "traits": {
+    "gender": "female",
+    "ethnicity": "white",
+    "ageRange": "23-29",
+    "hairLength": "long",
+    "hairColor": "brown",
+    "build": "slim",
+    "eyeColor": "hazel"
+  },
+  "scene": "soft window light, cozy bookshop, relaxed smile, casual knit sweater",
+  "appearance": "light freckles across the nose"
+}
